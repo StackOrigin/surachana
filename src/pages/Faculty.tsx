@@ -41,6 +41,14 @@ export default function Faculty() {
             const leaders = FACULTY.filter((member) => member.level === 'principal' || member.level === 'director');
             const staff = FACULTY.filter((member) => member.level !== 'principal' && member.level !== 'director');
 
+            if (!loading && FACULTY.length === 0) {
+              return (
+                <p style={{ textAlign: 'center', padding: '3rem', color: 'var(--color-navy-900, #123e55)' }}>
+                  No faculty member added.
+                </p>
+              );
+            }
+
             const renderGrid = (members: typeof FACULTY, centered = false) => (
               <div className={centered ? 'faculty__div-003 faculty__div-003--center' : 'faculty__div-003'}>
                 {members.map((member, i) => (

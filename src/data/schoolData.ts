@@ -29,7 +29,20 @@ type ImageMap = Record<string, string>;
 type Achievement = { number: string; label: string; icon: string };
 type Program = { title: string; ages: string; description: string; focus: string[]; icon: string };
 type ValueItem = { title: string; description: string; icon: string };
-type GalleryItem = { src: string; alt: string; category: string };
+type GalleryItem = { id?: string; src: string; alt: string; category: string; year?: number; order?: number };
+type GalleryCategory = { id: string; name: string; images: GalleryItem[] };
+export type GalleryYearGroup = { year: number; categories: GalleryCategory[]; items: GalleryItem[] };
+type SiteFeatures = { gallery?: boolean; videos?: boolean };
+type VideoItem = {
+  id: string;
+  title: string;
+  provider?: string;
+  embedUrl: string;
+  watchUrl?: string;
+  thumbnail?: string;
+  orientation?: string;
+  order?: number;
+};
 type FacultyLevel = 'director' | 'principal' | 'junior' | 'senior' | 'other';
 type FacultyMember = { name: string; position: string; department: string; image: string; bio: string; level: FacultyLevel };
 type BackendStaffMember = {
@@ -46,13 +59,6 @@ type BackendStaffMember = {
   order?: number;
   isLeadership?: boolean;
 };
-type BackendAlbum = {
-  title?: string;
-  description?: string;
-  coverUrl?: string;
-  images?: { url?: string; caption?: string; order?: number }[];
-};
-
 type AdmissionStep = { step: number; title: string; description: string };
 type TimelineItem = { year: string; title: string; description: string };
 
@@ -65,8 +71,12 @@ type SiteData = {
   programs?: Program[];
   values?: ValueItem[];
   whyChoose?: ValueItem[];
+  gallery?: GalleryYearGroup[];
+  galleryYears?: number[];
   galleryCategories?: string[];
   galleryItems?: GalleryItem[];
+  videos?: VideoItem[];
+  features?: SiteFeatures;
   faculty?: BackendStaffMember[];
   admissionSteps?: AdmissionStep[];
   requiredDocuments?: string[];
@@ -213,8 +223,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'About',
     path: '/about',
     children: [
-      { label: 'Why Surachana', path: '/about', hash: 'why' },
       { label: 'Our Story', path: '/about', hash: 'story' },
+      { label: 'Why Surachana', path: '/about', hash: 'why' },
       { label: 'Faculty', path: '/faculty' },
     ],
   },
@@ -239,10 +249,9 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'School Life',
     path: '/gallery',
     children: [
-      { label: 'Facilities', path: '/academics', hash: 'facilities' },
+      { label: 'Facilities', path: '/gallery', hash: 'facilities' },
       { label: 'Gallery', path: '/gallery' },
-      { label: 'News & Events', path: '/gallery', hash: 'news' },
-      { label: 'Success Stories', path: '/about', hash: 'stories' },
+      { label: 'Success Stories', path: '/gallery', hash: 'stories' },
     ],
   },
   { label: 'Contact', path: '/contact' },
@@ -263,12 +272,11 @@ export const FOOTER_GROUPS: { title: string; links: { label: string; path: strin
   {
     title: 'School',
     links: [
-      { label: 'Why Surachana', path: '/about', hash: 'why' },
       { label: 'Our Story', path: '/about', hash: 'story' },
-      { label: 'Facilities', path: '/academics', hash: 'facilities' },
-      { label: 'News & Events', path: '/gallery', hash: 'news' },
+      { label: 'Why Surachana', path: '/about', hash: 'why' },
+      { label: 'Facilities', path: '/gallery', hash: 'facilities' },
       { label: 'Faculty', path: '/faculty' },
-      { label: 'Success Stories', path: '/about', hash: 'stories' },
+      { label: 'Success Stories', path: '/gallery', hash: 'stories' },
     ],
   },
 ];
@@ -304,58 +312,14 @@ export const WHY_CHOOSE: ValueItem[] = [
   { title: 'Family Connection', description: 'Direct communication between families and school.', icon: 'messageCircle' },
 ];
 
-export const GALLERY_CATEGORIES = ['All', 'Parents Day', 'Korean Activity', 'Sports', 'Educational Tour', 'Extra Curriculum', 'Health Checkup'];
-const FALLBACK_GALLERY_CATEGORIES = ['School Life', 'Learning', 'Activities', 'Community'];
-const FALLBACK_GALLERY_ITEMS: GalleryItem[] = [...files, ...files.slice(0, 6)].map((src, index) => ({
-  src,
-  alt: `Surachana school moment ${index + 1}`,
-  category: FALLBACK_GALLERY_CATEGORIES[index % FALLBACK_GALLERY_CATEGORIES.length],
-}));
-export const GALLERY_ITEMS: GalleryItem[] = [...FALLBACK_GALLERY_ITEMS];
+export const GALLERY_CATEGORIES: string[] = [];
+export const GALLERY_ITEMS: GalleryItem[] = [];
+export const GALLERY: GalleryYearGroup[] = [];
+export const GALLERY_YEARS: number[] = [];
+export const VIDEOS: VideoItem[] = [];
+export const FEATURES: SiteFeatures = { gallery: true, videos: false };
 
-export const FACULTY: FacultyMember[] = [
-  {
-    name: 'School Leadership',
-    position: 'Principal',
-    department: 'Surachana English School',
-    image: files[1],
-    bio: 'Guiding the school community with shared purpose and care.',
-    level: 'principal',
-  },
-  {
-    name: 'Early Years Team',
-    position: 'Junior Level Teachers',
-    department: 'Early Years',
-    image: files[2],
-    bio: 'Helping young learners feel secure, curious, and ready to take part.',
-    level: 'junior',
-  },
-  {
-    name: 'Primary Team',
-    position: 'Class Teachers',
-    department: 'Primary Level',
-    image: IMAGES.primaryTeam,
-    bio: 'Building strong foundations through explanation, practice, and encouragement.',
-    level: 'other',
-  },
-  {
-    name: 'Activities Team',
-    position: 'Co-curricular Mentors',
-    department: 'Student Life',
-    image: IMAGES.activitiesTeam,
-    bio: 'Creating opportunities for expression, teamwork, movement, and confidence.',
-    level: 'other',
-  },
-  {
-    name: 'Student Support',
-    position: 'School Community',
-    department: 'Pastoral Care',
-    image: IMAGES.studentSupport,
-    bio: 'Helping students feel heard, connected, and ready to learn.',
-    level: 'other',
-  },
-];
-const FALLBACK_FACULTY: FacultyMember[] = FACULTY.map((member) => ({ ...member }));
+export const FACULTY: FacultyMember[] = [];
 
 
 export const ADMISSION_STEPS: AdmissionStep[] = [
@@ -375,6 +339,11 @@ export const REQUIRED_DOCUMENTS = [
   'Any additional document requested by the school',
 ];
 
+// Founding year comes from the school crest: "Estd 2049 B.S." (1992 A.D.).
+// About.tsx renders number callouts for these milestones (TIMELINE_NOTES) so
+// the dates/numbers survive a CMS overwrite of this array.
+// TODO(school): add exact expansion milestones (new building, grades added)
+// once confirmed with the office.
 export const TIMELINE: TimelineItem[] = [
   { year: 'Foundation', title: 'A school takes root', description: 'Surachana begins with a commitment to serve learners and families in its local community.' },
   { year: 'Growth', title: 'A community grows', description: 'New learners, educators, activities, and shared traditions shape the character of the school.' },
@@ -406,7 +375,6 @@ function notifyDataUpdate() {
 const cache = {
   siteData: null as Promise<void> | null,
   staff: null as Promise<void> | null,
-  albums: null as Promise<void> | null,
 };
 
 // The site-data endpoint contains the publish-ready faculty records. The
@@ -460,7 +428,7 @@ export function loadSiteData(): Promise<void> {
 
   cache.siteData = (async () => {
     try {
-      const response = await fetchWithTimeout(resolveSiteDataUrl(), undefined, 3500);
+      const response = await fetchWithTimeout(resolveSiteDataUrl(), undefined, 12000);
       if (!response.ok) throw new Error(`Backend returned ${response.status}`);
 
       const payload = await readJsonResponse(response) as { ok: boolean; data?: SiteData } | null;
@@ -525,7 +493,12 @@ function applySiteData(data: SiteData) {
   replaceArray(PROGRAMS, data.programs);
   replaceArray(VALUES, data.values);
   replaceArray(WHY_CHOOSE, data.whyChoose);
-  replaceGalleryItems(data.galleryItems?.map((item) => ({ ...item, src: normalizeAssetPath(item.src) })));
+  applyGalleryTree(data);
+  replaceArray(VIDEOS, (data.videos || []).map((video) => ({
+    ...video,
+    thumbnail: normalizeAssetPath(video.thumbnail || ''),
+  })));
+  Object.assign(FEATURES, data.features ?? FEATURES);
   if (data.faculty?.length) applyFacultyRecords(data.faculty, 'site-data');
   replaceArray(ADMISSION_STEPS, data.admissionSteps);
   replaceArray(REQUIRED_DOCUMENTS, data.requiredDocuments);
@@ -572,69 +545,84 @@ export function loadFaculty(): Promise<void> {
 // is visited. Cached in-memory + sessionStorage.
 // ---------------------------------------------------------------------------
 export function loadGallery(): Promise<void> {
-  if (import.meta.env.VITE_DISABLE_BACKEND === 'true' || !API_BASE_URL) return Promise.resolve();
-  if (cache.albums) return cache.albums;
-
-  cache.albums = (async () => {
-    try {
-      const albums = await fetchFeatureModule<BackendAlbum>('albums');
-      applyAlbums(albums);
-      notifyDataUpdate();
-    } catch (error) {
-      console.warn('Could not load gallery data from backend.', error);
-    }
-  })();
-
-  return cache.albums;
+  return loadSiteData();
 }
 
-function applyAlbums(albums: BackendAlbum[]) {
-  if (!albums.length) return;
-
-  const galleryItems = albums
-    .flatMap((album, albumIndex) => {
-      const images = album.images?.length
-        ? album.images
-        : album.coverUrl
-          ? [{ url: album.coverUrl, caption: album.description, order: 0 }]
-          : [];
-
-      return images
-        .filter((image) => Boolean(image.url))
-        .sort((a, b) => (a.order || 0) - (b.order || 0))
-        .map((image, imageIndex) => ({
-          src: normalizeAssetPath(image.url || ''),
-          alt: image.caption || album.title || `${SCHOOL.shortName} school moment ${albumIndex + imageIndex + 1}`,
-          category: album.title || 'Extra Curriculum',
-        }));
-    });
-
-  if (galleryItems.length) {
-    replaceGalleryItems(galleryItems);
-  } else if (!GALLERY_ITEMS.length) {
-    replaceArray(GALLERY_ITEMS, FALLBACK_GALLERY_ITEMS.map((item) => ({ ...item })));
-    replaceArray(GALLERY_CATEGORIES, ['All', ...Array.from(new Set(FALLBACK_GALLERY_ITEMS.map((item) => item.category)))]);
-  }
+export async function fetchPublicGallery() {
+  await loadSiteData();
+  return {
+    gallery: GALLERY.map((group) => ({
+      year: Number(group.year),
+      categories: group.categories.map((category) => ({
+        ...category,
+        images: [...category.images].sort((a, b) => (a.order || 0) - (b.order || 0)),
+      })),
+      items: (group.items.length
+        ? group.items
+        : group.categories.flatMap((category) => category.images)
+      ).slice().sort((a, b) => (a.order || 0) - (b.order || 0)),
+    })),
+    galleryYears: (GALLERY_YEARS.length ? GALLERY_YEARS : GALLERY.map((group) => group.year))
+      .map((year) => Number(year))
+      .filter((year) => Number.isFinite(year)),
+    videos: [...VIDEOS],
+    features: { ...FEATURES },
+  };
 }
 
-function replaceGalleryItems(items: GalleryItem[] | undefined) {
-  if (!items || !items.length) {
-    // Empty backend payload must not wipe the bundled gallery fallback.
-    if (!GALLERY_ITEMS.length) {
-      replaceArray(GALLERY_ITEMS, FALLBACK_GALLERY_ITEMS.map((item) => ({ ...item })));
-    }
-    return;
-  }
+function normalizeGalleryImage(item: GalleryItem & { url?: string; imageUrl?: string }, index: number, fallbackYear?: number): GalleryItem | null {
+  const src = normalizeAssetPath(item.src || item.url || item.imageUrl || '');
+  if (!src) return null;
+  return {
+    id: item.id || src || `gallery-${index}`,
+    src,
+    alt: item.alt || '',
+    category: item.category || '',
+    year: Number(item.year ?? fallbackYear ?? 0),
+    order: Number(item.order ?? index),
+  };
+}
 
-  const currentYear = new Date().getFullYear();
-  const uniqueItems = Array.from(
-    new Map(items.filter((item) => item.src).map((item) => [item.src, item])).values(),
-  ).map((item) => ({
-    ...item,
-    category: /\d{4}$/.test(item.category) ? item.category : `${item.category} ${currentYear}`,
-  }));
-  replaceArray(GALLERY_ITEMS, uniqueItems);
-  replaceArray(GALLERY_CATEGORIES, ['All', ...Array.from(new Set(uniqueItems.map((item) => item.category)))]);
+function normalizeGalleryTree(data: SiteData): GalleryYearGroup[] {
+  const tree = Array.isArray(data.gallery) ? data.gallery : [];
+  return tree
+    .map((group) => {
+      const year = Number(group.year);
+      const categories = (group.categories || [])
+        .map((category) => {
+          const images = (category.images || [])
+            .map((image, index) => normalizeGalleryImage(image, index, year))
+            .filter((image): image is GalleryItem => Boolean(image))
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
+          return {
+            id: category.id || category.name,
+            name: category.name,
+            images,
+          };
+        })
+        .filter((category) => category.name);
+      const items = (group.items?.length ? group.items : categories.flatMap((category) => category.images))
+        .map((image, index) => normalizeGalleryImage(image, index, year))
+        .filter((image): image is GalleryItem => Boolean(image))
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+      return { year, categories, items };
+    })
+    .filter((group) => Number.isFinite(group.year));
+}
+
+function applyGalleryTree(data: SiteData) {
+  const gallery = normalizeGalleryTree(data);
+  const years = (data.galleryYears?.length ? data.galleryYears : gallery.map((group) => group.year))
+    .map((year) => Number(year))
+    .filter((year) => Number.isFinite(year));
+  const latest = gallery.find((group) => group.items.length > 0) ?? gallery[0];
+  const latestItems = latest?.items.length
+    ? latest.items
+    : latest?.categories.flatMap((category) => category.images) ?? [];
+  GALLERY.splice(0, GALLERY.length, ...gallery);
+  GALLERY_YEARS.splice(0, GALLERY_YEARS.length, ...years);
+  GALLERY_ITEMS.splice(0, GALLERY_ITEMS.length, ...latestItems);
+  GALLERY_CATEGORIES.splice(0, GALLERY_CATEGORIES.length, ...(latest?.categories.map((category) => category.name) ?? []));
 }
 
 function resolveSiteDataUrl() {
@@ -668,8 +656,11 @@ function mapStaffMember(member: BackendStaffMember): FacultyMember {
 
 function applyFacultyRecords(staff: BackendStaffMember[], source: 'site-data' | 'staff' = 'staff') {
   if (!staff.length) {
-    // Empty backend payload must not wipe the bundled faculty fallback.
-    if (!FACULTY.length) replaceArray(FACULTY, FALLBACK_FACULTY.map((member) => ({ ...member })));
+    // No backend data — leave the faculty list empty; the page shows an empty message.
+    if (FACULTY.length) {
+      FACULTY.splice(0, FACULTY.length);
+      notifyDataUpdate();
+    }
     return;
   }
   if (facultySource === 'site-data' && source !== 'site-data') return;

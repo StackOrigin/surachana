@@ -960,7 +960,7 @@ export default function Admission() {
         breadcrumb="Admission"
       />
 
-      <section className="admission-intro" id="fees">
+      <section className="admission-intro">
         <div className="admission-intro__inner">
           <div className="admission-intro__content">
             <p className="admission-kicker">Admissions open</p>
@@ -1029,7 +1029,105 @@ export default function Admission() {
         </div>
       </section>
 
-      <section className="admission-visit" id="faqs">
+      {/* Fees & Scholarships (the #fees nav target lands here; actual rates
+          TODO(confirm) — published by the school office, never guessed).
+          Placed after the form so the page order matches the dropdown order:
+          Apply Now → Fees & Scholarships → FAQs. */}
+      <section className="admission-fees" id="fees">
+        <div className="admission-fees__inner">
+          <p className="editorial-kicker admission-fees__label">Transparent by Design</p>
+          <h2 className="admission-fees__title">Fees & Scholarships</h2>
+          <p className="admission-fees__subtitle">
+            Tuition and fee details for each grade are published by the school office — we're happy to walk you
+            through them, along with the support options available for families.
+          </p>
+          <div className="admission-fees__grid">
+            {[
+              {
+                title: 'Grade-wise tuition',
+                desc: 'A clear fee sheet for every grade from Nursery to Class 8, with exactly what is included — no hidden charges.',
+              },
+              {
+                title: 'Simple payment schedule',
+                desc: 'Term-wise instalments instead of one large payment, with receipts for every transaction.',
+              },
+              {
+                title: 'Need-based support',
+                desc: 'Concessions and scholarship options are assessed privately and respectfully — ask during your admission conversation.',
+              },
+              {
+                title: 'Sibling consideration',
+                desc: 'Families with more than one child at Surachana receive support with the combined fee burden.',
+              },
+            ].map((card) => (
+              <article key={card.title} className="admission-fees__card">
+                <h3 className="admission-fees__card-title">{card.title}</h3>
+                <p className="admission-fees__card-desc">{card.desc}</p>
+              </article>
+            ))}
+          </div>
+          <p className="admission-fees__cta">
+            For current rates, call <a href="tel:01-5560537">01-5560537</a> or request the fee sheet during your campus visit.
+          </p>
+        </div>
+      </section>
+
+      {/* FAQs (admission-focused; answers TODO(confirm) with the school office) */}
+      <section className="admission-faq" id="faqs">
+        <div className="admission-faq__inner">
+          <p className="editorial-kicker admission-faq__label">Frequently Asked</p>
+          <h2 className="admission-faq__title">Admission FAQs</h2>
+          <p className="admission-faq__subtitle">
+            The questions families ask most often about admissions, fees, schedules, and school life.
+          </p>
+          <div className="admission-faq__list">
+            {[
+              {
+                q: 'At what age can my child join Surachana?',
+                a: 'Children are welcome from around three years of age into Nursery, with each following grade building on the last. The exact age cut-off for a grade is confirmed by the school office during the admission conversation.',
+              },
+              {
+                q: 'What does the admission process look like?',
+                a: 'It begins with a conversation — call, message, or visit. A friendly age-appropriate interaction helps identify the right placement, previous school records are shared, and admission is confirmed with the school office.',
+              },
+              {
+                q: 'Which documents are required for admission?',
+                a: 'A birth certificate, previous school records or mark sheet, a transfer certificate where applicable, recent passport-size photographs, and parent or guardian identification.',
+              },
+              {
+                q: 'How are fees structured, and is support available?',
+                a: 'Tuition is charged per grade with transparent, office-published rates and no hidden charges. Need-based concessions and scholarship options are discussed directly with the office — please ask during your visit.',
+              },
+              {
+                q: 'Can my child join in the middle of the school year?',
+                a: 'Mid-year admission is possible where seats are available, subject to a brief placement interaction and previous school records.',
+              },
+              {
+                q: 'Is school transport available?',
+                a: 'Transport arrangements around Thaiba and nearby routes are coordinated by the school office. Routes, stops, and charges are confirmed at admission time.',
+              },
+              {
+                q: 'What are the school hours?',
+                a: 'School runs Sunday to Friday. Exact arrival and dismissal times for each level are shared by the office before the academic year begins.',
+              },
+              {
+                q: 'Can we visit the school before deciding?',
+                a: 'Absolutely — a personal campus visit is the best way to know Surachana. Call 01-5560537 or use the details below to arrange one.',
+              },
+            ].map((item, i) => (
+              <details key={item.q} className="admission-faq__item" open={i === 0}>
+                <summary className="admission-faq__question">
+                  {item.q}
+                  <span className="admission-faq__chevron" aria-hidden="true" />
+                </summary>
+                <p className="admission-faq__answer">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="admission-visit">
         <div className="admission-visit__inner">
           <div className="admission-visit__copy">
             <p className="admission-visit__label">COME AND SEE FOR YOURSELF</p>

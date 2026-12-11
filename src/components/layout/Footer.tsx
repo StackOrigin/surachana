@@ -2,17 +2,21 @@ import "../../styles/components/layout/Footer.css";
 import "../../styles/components/ui/SocialLinks.css";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FOOTER_GROUPS, SCHOOL } from '../../data/schoolData';
+import { FEATURES, FOOTER_GROUPS, SCHOOL } from '../../data/schoolData';
 import { useSchoolData } from '../../hooks/useSchoolData';
 import { useLang } from '../../i18n/lang';
 import SocialLinks from '../ui/SocialLinks';
-import schoolNameImg from '../../assets/SchoolName.png';
+// Transparent wordmark (no blended blue box) — same asset as navbar.
+const schoolNameImg = import.meta.env.DEV
+  ? '/schools/surachana/school_name-removebg-preview.png'
+  : './schools/surachana/school_name-removebg-preview.png';
 const nivakshaLogoSrc = import.meta.env.DEV
   ? '/schools/surachana/nivakshaLogo.jpeg'
   : './schools/surachana/nivakshaLogo.jpeg';
+// Transparent crest (QA issue 1) — no more blended background in the footer.
 const schoolLogoSrc = import.meta.env.DEV
-  ? '/schools/surachana/school_logo.jpg'
-  : './schools/surachana/school_logo.jpg';
+  ? '/schools/surachana/logoschool-removebg-preview.png'
+  : './schools/surachana/logoschool-removebg-preview.png';
 
 export default function Footer() {
   useSchoolData();
@@ -48,7 +52,6 @@ export default function Footer() {
                   className="footer__school-name-img"
                   loading="lazy"
                 />
-                <small className="editorial-kicker footer__small-007">A bright, welcoming place to begin</small>
               </span>
             </Link>
             <p className="footer__p-008">
@@ -67,7 +70,7 @@ export default function Footer() {
             <div key={group.title}>
               <p className="editorial-kicker footer__p-011">{t(group.title)}</p>
               <div className="footer__div-012">
-                {group.links.map((link) => (
+                {group.links.filter((link) => FEATURES.gallery !== false || link.label !== 'Gallery').map((link) => (
                   link.hash ? (
                     <button
                       key={`${link.path}#${link.hash}`}

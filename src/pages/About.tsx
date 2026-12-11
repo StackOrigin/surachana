@@ -1,7 +1,20 @@
 import "../styles/pages/About.css";
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, Eye, Target, Quote } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CheckCircle,
+  Eye,
+  GraduationCap,
+  Quote,
+  Scale,
+  ShieldCheck,
+  Target,
+  Users,
+} from 'lucide-react';
 import { SCHOOL, IMAGES, VALUES, TIMELINE } from '../data/schoolData';
+import { ACCREDITATION, SCHOOL_STATS } from '../data/siteContent';
 import { useScrollToTop } from '../hooks/useScrollAnimation';
 import { useSchoolData } from '../hooks/useSchoolData';
 import PageHero from '../components/ui/PageHero';
@@ -10,7 +23,42 @@ import Button from '../components/ui/Button';
 import Reveal from '../components/ui/Reveal';
 import { cn } from '../utils/cn';
 import directorPhoto from '../assets/director.png';
-import principalPhoto from '../assets/director.png';
+import principalPhoto from '../assets/principal.jpg';
+
+const ACCREDITATION_ICONS = {
+  bookOpen: BookOpen,
+  shieldCheck: ShieldCheck,
+} as const;
+
+const STAT_ICONS = {
+  graduationCap: GraduationCap,
+  users: Users,
+  scale: Scale,
+  calendar: CalendarDays,
+} as const;
+
+// Number callouts that must survive even when the CMS overwrites the bundled
+// TIMELINE — keyed by milestone title, rendered as a note under each entry.
+// Founding year "2049 B.S. (1992 A.D.)" is taken from the school crest.
+const TIMELINE_NOTES: Record<string, string> = {
+  'A school takes root':
+    'Established 2049 B.S. (1992 A.D.) — more than three decades of learning in Thaiba.',
+  'Learning continues':
+    'Today Surachana guides 500+ students from Nursery through Class 8.',
+};
+
+// Trimmed per QA: bullets that restated Core Values were replaced with
+// trust-specific facts, and "a personal campus visit" moved to the closing CTA.
+const WHY_CHOOSE_POINTS = [
+  'A learning journey from early years through lower secondary',
+  'Steady preparation for the next academic step',
+  'Teachers who value progress and participation',
+  'Small class sizes',
+  'Direct communication with families',
+  'A school community rooted in its local area',
+  'Transparent fee structure',
+  'Consistent academic results',
+];
 
 export default function About() {
   useScrollToTop();
@@ -24,7 +72,7 @@ export default function About() {
         breadcrumb="About Us"
       />
 
-      {/* Introduction */}
+      {/* Who We Are */}
       <section id="story" className="about__section-001">
         <div className="about__div-002">
           <div className="about__div-003">
@@ -91,7 +139,29 @@ export default function About() {
         </div>
       </section>
 
-      {/* Leadership notes */}
+      {/* Core Values (QA order: values before leadership voices) */}
+      <section className="about__section-037">
+        <div className="about__div-038">
+          <SectionTitle
+            badge="Core Values"
+            title="The Pillars of Our Community"
+            subtitle="These six core values form the foundation of everything we teach, practice, and believe in."
+          />
+          <div className="about__div-039">
+            {VALUES.map((value, i) => (
+              <Reveal key={i} variant={i % 2 === 0 ? 'slide-left' : 'slide-right'} delay={i * 80}>
+                <div className="tactile about__div-040">
+                  <span className="about__div-041" />
+                  <h3 className="about__h3-042">{value.title}</h3>
+                  <p className="about__p-043">{value.description}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Notes from the Desk (Leadership) */}
       <section className="about-voices">
         <div className="about-voices__inner">
           <SectionTitle
@@ -146,29 +216,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* Core Values */}
-      <section className="about__section-037">
-        <div className="about__div-038">
-          <SectionTitle
-            badge="Core Values"
-            title="The Pillars of Our Community"
-            subtitle="These six core values form the foundation of everything we teach, practice, and believe in."
-          />
-          <div className="about__div-039">
-            {VALUES.map((value, i) => (
-              <Reveal key={i} variant={i % 2 === 0 ? 'slide-left' : 'slide-right'} delay={i * 80}>
-                <div className="tactile about__div-040">
-                  <div className="about__div-041" />
-                  <h3 className="about__h3-042">{value.title}</h3>
-                  <p className="about__p-043">{value.description}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Timeline */}
+      {/* Our Journey (Milestones) */}
       <section className="about__section-044">
         <div className="about__div-045">
           <SectionTitle
@@ -179,7 +227,7 @@ export default function About() {
           <div className="about__div-046">
             {/* Center line */}
             <div className="about__div-047" />
-            
+
             <div className="about__div-048">
               {TIMELINE.map((item, i) => (
                 <Reveal key={i} variant={i % 2 === 0 ? 'slide-left' : 'slide-right'} delay={i * 100}>
@@ -188,7 +236,7 @@ export default function About() {
                     i % 2 === 0 ? "about__div-050" : "about__div-051"
                   )}>
                     <div className="about__div-052" />
-                    
+
                     <div className={cn(
                       "about__div-053",
                       i % 2 === 0 ? "about__div-054" : "about__div-055"
@@ -196,6 +244,9 @@ export default function About() {
                       <span className="about__span-056">{item.year}</span>
                       <h3 className="about__h3-057">{item.title}</h3>
                       <p className="about__p-058">{item.description}</p>
+                      {TIMELINE_NOTES[item.title] && (
+                        <p className="about-journey__note">{TIMELINE_NOTES[item.title]}</p>
+                      )}
                     </div>
                   </div>
                 </Reveal>
@@ -205,9 +256,8 @@ export default function About() {
         </div>
       </section>
 
-      {/* Why Parents Trust */}
+      {/* Why Families Choose Surachana */}
       <section id="why" className="about__section-059">
-        <span id="stories" className="about__anchor" aria-hidden="true" />
         <div className="about__div-060">
           <div className="about__div-061" />
         </div>
@@ -219,23 +269,81 @@ export default function About() {
           />
           <Reveal variant="scale">
             <div className="about__div-063">
-              {[
-                "A learning journey from early years through lower secondary",
-                "Steady preparation for the next academic step",
-                "Teachers who value progress and participation",
-                "Direct communication with families",
-                "A school community rooted in its local area",
-                "Activities that build confidence and friendship",
-                "Space for curiosity, expression, and responsibility",
-                "A personal campus visit before you decide",
-              ].map((item, i) => (
-                <div key={i} className="about__div-064">
+              {WHY_CHOOSE_POINTS.map((item) => (
+                <div key={item} className="about__div-064">
                   <CheckCircle className="about__check-circle-065" />
                   <span className="about__span-066">{item}</span>
                 </div>
               ))}
             </div>
-            <div className="about__div-067">
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Accreditation & Affiliation (new — trust-critical gap flagged in QA) */}
+      <section id="accreditation" className="about-accreditation">
+        <div className="about-accreditation__inner">
+          <SectionTitle
+            badge="Trust"
+            title="Accreditation & Affiliation"
+            subtitle="The registrations and curriculum standards behind every Surachana classroom — details are available from the school office on request."
+          />
+          <div className="about-accreditation__grid">
+            {ACCREDITATION.map((item, i) => {
+              const Icon = ACCREDITATION_ICONS[item.icon];
+              return (
+                <Reveal key={item.title} variant={i % 2 === 0 ? 'slide-left' : 'slide-right'} delay={i * 80}>
+                  <article className="tactile about-accreditation__card">
+                    <span className="about-accreditation__icon">
+                      <Icon aria-hidden />
+                    </span>
+                    <div>
+                      <h3 className="about-accreditation__title">{item.title}</h3>
+                      <p className="about-accreditation__desc">{item.description}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Surachana in Numbers (new) */}
+      <section id="numbers" className="about-numbers">
+        <div className="about-numbers__inner">
+          <SectionTitle
+            badge="At a Glance"
+            title="Surachana in Numbers"
+            subtitle="A quick, honest snapshot of the school today."
+          />
+          <div className="about-numbers__strip">
+            {SCHOOL_STATS.map((stat, i) => {
+              const Icon = STAT_ICONS[stat.icon];
+              return (
+                <Reveal key={stat.label} variant="scale" delay={i * 70}>
+                  <div className="about-numbers__stat">
+                    <Icon className="about-numbers__icon" aria-hidden />
+                    <span className="about-numbers__value">{stat.value}</span>
+                    <span className="about-numbers__label">{stat.label}</span>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA — Schedule a Visit (kept distinct from the admission form) */}
+      <section className="about-visit">
+        <div className="about-visit__card">
+          <Reveal variant="scale">
+            <p className="editorial-kicker about-visit__kicker">Visit us</p>
+            <h2 className="about-visit__title">A personal campus visit before you decide</h2>
+            <p className="about-visit__subtitle">
+              Walk the classrooms, meet the teachers, and see a normal school day — the best way to know Surachana is to experience it.
+            </p>
+            <div className="about-visit__cta">
               <Link to="/contact">
                 <Button variant="secondary" size="lg">
                   Schedule a Visit <ArrowRight className="about__arrow-right-068" />

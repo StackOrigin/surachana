@@ -2,18 +2,21 @@ import "../../styles/components/layout/Navbar.css";
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Clock, Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { NAV_GROUPS, SCHOOL, type NavChild, type NavGroup } from '../../data/schoolData';
+import { FEATURES, NAV_GROUPS, SCHOOL, type NavChild, type NavGroup } from '../../data/schoolData';
 import { useSchoolData } from '../../hooks/useSchoolData';
 import { useLang } from '../../i18n/lang';
 import LiveTime from '../ui/LiveTime';
 import { cn } from '../../utils/cn';
-import schoolNameImg from '../../assets/SchoolName.png';
 
-// Swap this single constant when the transparent crest arrives
-// (e.g. '/schools/surachana/school_logo_transparent.png').
+// Transparent wordmark (no blended blue box) — public asset.
+const schoolNameImg = import.meta.env.DEV
+  ? '/schools/surachana/school_name-removebg-preview.png'
+  : './schools/surachana/school_name-removebg-preview.png';
+
+// Transparent crest (QA issue 1) — no more blended background in the navbar.
 const schoolLogoSrc = import.meta.env.DEV
-  ? '/schools/surachana/school_logo.jpg'
-  : './schools/surachana/school_logo.jpg';
+  ? '/schools/surachana/logoschool-removebg-preview.png'
+  : './schools/surachana/logoschool-removebg-preview.png';
 
 function groupTo(group: NavGroup, child?: NavChild) {
   const path = child?.path ?? group.path;
@@ -118,7 +121,14 @@ export default function Navbar() {
           </Link>
 
           <div className="navbar__div-020">
-            {NAV_GROUPS.map((group) => (
+            {(FEATURES.gallery === false
+              ? NAV_GROUPS.map((group) => (
+                  group.label === 'School Life'
+                    ? { ...group, children: group.children?.filter((child) => child.label !== 'Gallery') }
+                    : group
+                ))
+              : NAV_GROUPS
+            ).map((group) => (
               <div
                 key={group.label}
                 className="navbar__group"
@@ -227,7 +237,14 @@ export default function Navbar() {
         )}
       >
         <div className="navbar__div-039">
-          {NAV_GROUPS.map((group, index) => (
+          {(FEATURES.gallery === false
+              ? NAV_GROUPS.map((group) => (
+                  group.label === 'School Life'
+                    ? { ...group, children: group.children?.filter((child) => child.label !== 'Gallery') }
+                    : group
+                ))
+              : NAV_GROUPS
+            ).map((group, index) => (
             <div key={group.label}>
               {group.children ? (
                 <>

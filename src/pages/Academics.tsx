@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useScrollToTop } from '../hooks/useScrollAnimation';
 import PageHero from '../components/ui/PageHero';
-import SectionTitle from '../components/ui/SectionTitle';
 import Button from '../components/ui/Button';
 import Reveal from '../components/ui/Reveal';
 import AcademicJourney from '../components/academics/AcademicJourney';
+import DayAtSurachana from '../components/academics/DayAtSurachana';
 
 export default function Academics() {
   useScrollToTop();
@@ -22,35 +22,8 @@ export default function Academics() {
       <span id="curriculum" className="about__anchor" aria-hidden="true" />
       <AcademicJourney />
 
-      <span id="day" className="about__anchor" aria-hidden="true" />
-
-      {/* Facilities */}
-      <section id="facilities" className="academics__section-001">
-        <div className="academics__div-002">
-          <SectionTitle
-            badge="Facilities"
-            title="State-of-the-Art Learning Spaces"
-            subtitle="Our campus is equipped with modern facilities designed to enhance learning and personal growth."
-          />
-          <div className="academics__div-003">
-            {[
-              { title: "Smart Classrooms", desc: "Projectors, digital boards, and interactive learning tools in every classroom." },
-              { title: "Science Labs", desc: "Fully equipped physics, chemistry, and biology laboratories." },
-              { title: "Arts & Music Room", desc: "Dedicated spaces for creative expression, music, and visual arts." },
-              { title: "Sports Grounds", desc: "Football field, basketball court, and indoor game facilities." },
-            ].map((item, i) => (
-              <Reveal key={i} variant="scale" delay={i * 80}>
-                <div className="tactile academics__div-004">
-                  <span className="editorial-kicker academics__span-005">0{i + 1}</span>
-                  <div className="academics__div-006" />
-                  <h3 className="academics__h3-007">{item.title}</h3>
-                  <p className="academics__p-008">{item.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* A Day at Surachana — the nav child of the same name deep-links here */}
+      <DayAtSurachana />
 
       {/* CTA */}
       <section className="academics__section-009">

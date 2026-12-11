@@ -1,0 +1,117 @@
+/* ─── A Day at Surachana (hour-by-hour timeline; #day nav target) ─── */
+
+.day-at {
+  padding-block: calc(var(--spacing) * 12);
+  padding-inline: calc(var(--spacing) * 4);
+  scroll-margin-top: calc(var(--spacing) * 24);
+  background-color: color-mix(in srgb, #eef3f0 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-navy-50) 50%, transparent);
+  }
+}
+
+.day-at__inner {
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+}
+
+.day-at__grid {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.day-at__card {
+  height: 100%;
+  padding: calc(var(--spacing) * 6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background-color: var(--color-white);
+  border: 1px solid color-mix(in srgb, #d9e4df 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-navy-100) 50%, transparent);
+  }
+  border-radius: var(--radius-2xl);
+}
+
+.day-at__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 11);
+  height: calc(var(--spacing) * 11);
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, #cf8f22 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-gold-500) 10%, transparent);
+  }
+  color: var(--color-gold-700);
+}
+
+.day-at__icon svg {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+}
+
+.day-at__time {
+  margin-top: calc(var(--spacing) * 4);
+  color: var(--color-gold-700);
+}
+
+.day-at__title {
+  margin-top: calc(var(--spacing) * 1.5);
+  font-family: var(--font-heading);
+  --site-font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-xl);
+  line-height: var(--site-leading, var(--text-xl--line-height));
+  color: var(--color-navy-900);
+}
+
+.day-at__desc {
+  margin-top: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  --site-leading: var(--leading-relaxed);
+  line-height: var(--leading-relaxed);
+  color: var(--color-navy-600);
+}
+
+.day-at__note {
+  margin-top: calc(var(--spacing) * 6);
+  font-size: var(--text-xs);
+  color: var(--color-navy-500);
+}
+
+@media (width >= 40rem) {
+  .day-at__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 6);
+  }
+}
+
+@media (width >= 48rem) {
+  .day-at {
+    padding-block: calc(var(--spacing) * 16);
+  }
+}
+
+@media (width >= 64rem) {
+  .day-at__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .day-at {
+    padding-block: calc(var(--spacing) * 10);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .day-at__grid {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .day-at__card {
+    padding: calc(var(--spacing) * 4);
+  }
+}

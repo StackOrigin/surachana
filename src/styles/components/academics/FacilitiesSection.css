@@ -1,0 +1,101 @@
+/* ─── Facilities highlights (School Life / Gallery page) ─── */
+
+.facilities {
+  padding-block: calc(var(--spacing) * 12);
+  padding-inline: calc(var(--spacing) * 4);
+  scroll-margin-top: calc(var(--spacing) * 24);
+  background-color: color-mix(in srgb, #eef3f0 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-navy-50) 50%, transparent);
+  }
+}
+
+.facilities__inner {
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+}
+
+.facilities__grid {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+
+.facilities__card {
+  height: 100%;
+  padding: calc(var(--spacing) * 6);
+  background-color: var(--color-white);
+  border: 1px solid color-mix(in srgb, #d9e4df 50%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-navy-100) 50%, transparent);
+  }
+  border-radius: var(--radius-2xl);
+}
+
+.facilities__index {
+  display: block;
+  margin-bottom: calc(var(--spacing) * 7);
+}
+
+.facilities__rule {
+  width: calc(var(--spacing) * 10);
+  height: 1px;
+  margin-bottom: calc(var(--spacing) * 6);
+  background-color: var(--color-gold-600);
+  transition: width 300ms var(--site-ease, var(--default-transition-timing-function));
+}
+
+.facilities__card:hover .facilities__rule {
+  @media (hover: hover) {
+    width: calc(var(--spacing) * 16);
+  }
+}
+
+.facilities__title {
+  margin-bottom: calc(var(--spacing) * 3);
+  font-family: var(--font-heading);
+  --site-font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-xl);
+  line-height: var(--site-leading, var(--text-xl--line-height));
+  color: var(--color-navy-900);
+}
+
+.facilities__desc {
+  font-size: var(--text-sm);
+  --site-leading: var(--leading-relaxed);
+  line-height: var(--leading-relaxed);
+  color: var(--color-navy-600);
+}
+
+@media (width >= 40rem) {
+  .facilities__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 48rem) {
+  .facilities {
+    padding-block: calc(var(--spacing) * 16);
+  }
+}
+
+@media (width >= 64rem) {
+  .facilities__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .facilities {
+    padding-block: calc(var(--spacing) * 10);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .facilities__grid {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .facilities__card {
+    padding: calc(var(--spacing) * 4);
+  }
+}

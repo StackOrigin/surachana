@@ -2,16 +2,20 @@ import "../styles/pages/Gallery.css";
 import "../styles/components/ui/ShareButton.css";
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { GALLERY_CATEGORIES, GALLERY_ITEMS, SCHOOL, loadGallery } from '../data/schoolData';
+import { ChevronLeft, ChevronRight, Quote, X } from 'lucide-react';
+import { SCHOOL, fetchPublicGallery, type GalleryYearGroup } from '../data/schoolData';
+import { SUCCESS_STORIES } from '../data/siteContent';
 import { useScrollToTop } from '../hooks/useScrollAnimation';
 import { useSchoolData } from '../hooks/useSchoolData';
 import PageHero from '../components/ui/PageHero';
+import SectionTitle from '../components/ui/SectionTitle';
 import Reveal from '../components/ui/Reveal';
+import FacilitiesSection from '../components/academics/FacilitiesSection';
 import ShareButton from '../components/ui/ShareButton';
 import { cn } from '../utils/cn';
 
 const ITEMS_PER_PAGE = 12;
+const ALL_CATEGORY = 'All';
 
 const captions = [
   'A question becomes a conversation.',
@@ -36,19 +40,56 @@ export default function Gallery() {
   useScrollToTop();
   useSchoolData();
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [gallery, setGallery] = useState<GalleryYearGroup[]>([]);
+  const [galleryYears, setGalleryYears] = useState<number[]>([]);
+  const [videos, setVideos] = useState<Array<{ id: string; title: string; embedUrl: string }>>([]);
+  const [galleryEnabled, setGalleryEnabled] = useState(true);
+  const [videosEnabled, setVideosEnabled] = useState(false);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [page, setPage] = useState(1);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    loadGallery().finally(() => setLoading(false));
+    let cancelled = false;
+    fetchPublicGallery()
+      .then((payload) => {
+        if (cancelled) return;
+        setGallery(payload.gallery);
+        setGalleryYears(payload.galleryYears);
+        setVideos(payload.videos);
+        setGalleryEnabled(payload.features.gallery !== false);
+        setVideosEnabled(payload.features.videos === true);
+        const defaultYear = payload.gallery.find((group) => group.items.length > 0)?.year
+          ?? payload.galleryYears[0]
+          ?? payload.gallery[0]?.year
+          ?? null;
+        setSelectedYear(defaultYear);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const filtered = GALLERY_ITEMS
-    .map((item, originalIndex) => ({ ...item, originalIndex }))
-    .filter((item) => activeCategory === 'All' || item.category === activeCategory);
+  const resolvedYear = selectedYear
+    ?? gallery.find((group) => group.items.length > 0)?.year
+    ?? galleryYears[0]
+    ?? gallery[0]?.year
+    ?? null;
+
+  const activeYear = gallery.find((group) => Number(group.year) === Number(resolvedYear)) ?? null;
+  const categories = [ALL_CATEGORY, ...(activeYear?.categories.map((category) => category.name).filter(Boolean) ?? [])];
+  const yearItems = activeCategory === ALL_CATEGORY
+    ? [...(activeYear?.items.length ? activeYear.items : activeYear?.categories.flatMap((category) => category.images) ?? [])]
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+    : [...(activeYear?.categories.find((category) => category.name === activeCategory)?.images ?? [])]
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+  const filtered = yearItems.map((item, originalIndex) => ({ ...item, originalIndex }));
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
   const currentPage = Math.min(page, totalPages);
   const pagedItems = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
@@ -99,13 +140,20 @@ export default function Gallery() {
   useEffect(() => {
     setPage(1);
     setSelectedIndex(null);
-  }, [activeCategory]);
+  }, [activeCategory, selectedYear]);
 
   useEffect(() => {
     setPage((current) => Math.min(current, totalPages));
   }, [totalPages]);
 
-  const selected = selectedIndex === null ? null : GALLERY_ITEMS[selectedIndex];
+  const selected = selectedIndex === null ? null : yearItems[selectedIndex];
+
+  const handleYearChange = (year: number) => {
+    setSelectedYear(year);
+    setActiveCategory(ALL_CATEGORY);
+    setPage(1);
+    setSelectedIndex(null);
+  };
 
   return (
     <main>
@@ -115,7 +163,10 @@ export default function Gallery() {
         breadcrumb="Gallery"
       />
 
-      <span id="news" className="about__anchor" aria-hidden="true" />
+      {/* Facilities (School Life hub: listed first in the dropdown, so it sits
+          above the photo grid — page order matches the nav order) */}
+      <FacilitiesSection />
+
       <section className="gallery__section-018">
         <div className="gallery__div-019">
           <div className="gallery__div-020">
@@ -131,31 +182,62 @@ export default function Gallery() {
                 Classrooms are only one part of a school. These are the rehearsals, matches,
                 experiments, friendships, and quiet in-between moments that children carry with them.
               </p>
-              <div className="gallery__div-026" role="group" aria-label="Filter gallery">
-                {GALLERY_CATEGORIES.map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setActiveCategory(category)}
-                    className={cn(
-                      "gallery__button-027",
-                      activeCategory === category
-                        ? "gallery__button-028"
-                        : "gallery__button-029",
-                    )}
-                    aria-pressed={activeCategory === category}
-                  >
-                    {category}
-                  </button>
-                ))}
+              {galleryEnabled && (
+                <>
+                  {galleryYears.length > 0 && (
+                    <div className="gallery__div-026" role="group" aria-label="Filter gallery by year">
+                      {galleryYears.map((year) => (
+                        <button
+                          key={year}
+                          type="button"
+                          onClick={() => handleYearChange(year)}
+                          className={cn(
+                            "gallery__button-027",
+                            resolvedYear === year
+                              ? "gallery__button-028"
+                              : "gallery__button-029",
+                          )}
+                          aria-pressed={resolvedYear === year}
+                        >
+                          {year}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="gallery__div-026" role="group" aria-label="Filter gallery by category">
+                    {categories.map((category) => (
+                      <button
+                        key={category}
+                        type="button"
+                        onClick={() => setActiveCategory(category)}
+                        className={cn(
+                          "gallery__button-027",
+                          activeCategory === category
+                            ? "gallery__button-028"
+                            : "gallery__button-029",
+                        )}
+                        aria-pressed={activeCategory === category}
+                      >
+                        {category === ALL_CATEGORY ? 'All photos' : category}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div className="gallery__share-row">
+                <ShareButton
+                  title={`Gallery — ${SCHOOL.name}`}
+                  text={`Photos from everyday life at ${SCHOOL.name}.`}
+                />
               </div>
             </Reveal>
           </div>
 
-          <div key={activeCategory} className="gallery-enter gallery__div-030">
+          {galleryEnabled && (
+          <div key={`${activeCategory}-${resolvedYear}`} className="gallery-enter gallery__div-030">
             {pagedItems.map((item) => (
               <button
-                key={`${item.src}-${item.originalIndex}`}
+                key={item.id || `${item.src}-${item.originalIndex}`}
                 type="button"
                 onClick={(event) => {
                   lastTriggerRef.current = event.currentTarget;
@@ -173,14 +255,15 @@ export default function Gallery() {
               </button>
             ))}
           </div>
+          )}
 
-          {filtered.length === 0 && (
+          {galleryEnabled && filtered.length === 0 && (
             <p className="gallery__p-040">
-              {loading ? 'Loading gallery…' : 'No photographs in this chapter yet.'}
+              {loading ? 'Loading gallery…' : 'No gallery items added.'}
             </p>
           )}
 
-          {filtered.length > ITEMS_PER_PAGE && (
+          {galleryEnabled && filtered.length > ITEMS_PER_PAGE && (
             <nav className="gallery__pagination" aria-label="Gallery pagination">
               <button
                 type="button"
@@ -203,6 +286,62 @@ export default function Gallery() {
               </button>
             </nav>
           )}
+        </div>
+      </section>
+
+      {videosEnabled && videos.length > 0 && (
+        <section className="gallery-stories">
+          <div className="gallery-stories__inner">
+            <SectionTitle
+              badge="Watch"
+              title="School videos"
+              subtitle="Clips from school life, kept separate from the photo folders."
+            />
+            <div className="gallery-stories__grid">
+              {videos.map((video) => (
+                <article key={video.id} className="tactile gallery-stories__card">
+                  <div className="gallery-video-embed">
+                    <iframe
+                      src={video.embedUrl}
+                      title={video.title || 'School video'}
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
+                  {video.title && <p className="gallery-stories__author">{video.title}</p>}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Success Stories (School Life hub: the nav "Success Stories" target
+          lands here; per-story share included) */}
+      <section id="stories" className="gallery-stories">
+        <div className="gallery-stories__inner">
+          <SectionTitle
+            badge="Our Families"
+            title="Success Stories"
+            subtitle="Stories and reflections from Surachana families and students on their experience at the school."
+          />
+          <div className="gallery-stories__grid">
+            {SUCCESS_STORIES.map((story, i) => (
+              <Reveal key={story.author} variant={i % 2 === 0 ? 'slide-left' : 'slide-right'} delay={i * 80}>
+                <article className="tactile gallery-stories__card">
+                  <Quote className="gallery-stories__mark" aria-hidden />
+                  <blockquote className="gallery-stories__quote">{story.quote}</blockquote>
+                  <p className="gallery-stories__author">{story.author}</p>
+                  <p className="gallery-stories__context">{story.context}</p>
+                  <ShareButton
+                    title="Success story — Surachana English School"
+                    text={story.quote.slice(0, 90)}
+                    className="gallery-stories__share"
+                  />
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -251,7 +390,7 @@ export default function Gallery() {
                 <ShareButton title={selected.alt} text={`${selected.alt} — ${SCHOOL.name}`} className="gallery__share" />
               </div>
               <span className="editorial-kicker gallery__span-053">
-                {String(selectedIndex! + 1).padStart(2, '0')} / {String(GALLERY_ITEMS.length).padStart(2, '0')}
+                 {String(selectedIndex! + 1).padStart(2, '0')} / {String(yearItems.length).padStart(2, '0')}
               </span>
             </figcaption>
           </figure>
