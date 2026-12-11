@@ -1,6 +1,6 @@
 import "../styles/pages/Admission.css";
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 import PageHero from '../components/ui/PageHero';
 import { uploadAdmissionPdf, submitAdmissionInquiry } from '../utils/api';
 
@@ -184,7 +184,9 @@ type PdfCell = {
 };
 
 async function buildPdf(form: FormState): Promise<{ doc: jsPDF; filename: string }> {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  // Lazy-load the heavy jspdf library only when a PDF is actually generated.
+  const { jsPDF: JsPdfCtor } = await import('jspdf');
+  const doc = new JsPdfCtor({ orientation: 'portrait', unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
 

@@ -22,7 +22,7 @@ import SectionTitle from '../components/ui/SectionTitle';
 import Button from '../components/ui/Button';
 import Reveal from '../components/ui/Reveal';
 import { cn } from '../utils/cn';
-import directorPhoto from '../assets/director.png';
+import directorPhoto from '../assets/director.jpg';
 import principalPhoto from '../assets/principal.jpg';
 
 const ACCREDITATION_ICONS = {
