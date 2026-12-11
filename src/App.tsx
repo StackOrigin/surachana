@@ -1,6 +1,6 @@
 import "./styles/App.css";
 import { useEffect, type MouseEvent } from 'react';
-import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ScrollToTopButton from './components/ui/ScrollToTopButton';
@@ -33,11 +33,30 @@ function getRouteMeta(pathname: string): { title: string; description: string } 
   return routeMeta[pathname] || { title: `Page not found | ${SCHOOL.shortName}`, description: SCHOOL.seoDescription };
 }
 
+const SITE_URL = 'https://surachanaeschool.edu.np';
+
+function upsertMeta(selector: string, attribute: 'content' | 'href', value: string) {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = document.createElement(selector.startsWith('link') ? 'link' : 'meta');
+    if (selector.startsWith('link')) {
+      element.setAttribute('rel', 'canonical');
+    } else {
+      const nameMatch = selector.match(/\[(?:name|property)="([^"]+)"/);
+      if (nameMatch) {
+        element.setAttribute(selector.includes('property=') ? 'property' : 'name', nameMatch[1]);
+      }
+    }
+    document.head.appendChild(element);
+  }
+  element.setAttribute(attribute, value);
+}
+
 function resetScrollBeforeNavigation(event: MouseEvent<HTMLDivElement>) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
   const target = event.target as Element;
-  const link = target.closest('a[href^="#/"]');
+  const link = target.closest('a[href^="/"]');
   if (!link) return;
 
   resetScrollImmediately();
@@ -63,6 +82,14 @@ function AppShell() {
     document.title = meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
     document.querySelector('meta[name="robots"]')?.setAttribute('content', isAdmin ? 'noindex, nofollow' : 'index, follow');
+    const url = `${SITE_URL}${location.pathname === '/' ? '/' : location.pathname}`;
+    upsertMeta('link[rel="canonical"]', 'href', url);
+    upsertMeta('meta[property="og:title"]', 'content', meta.title);
+    upsertMeta('meta[property="og:description"]', 'content', meta.description);
+    upsertMeta('meta[property="og:url"]', 'content', url);
+    upsertMeta('meta[name="twitter:title"]', 'content', meta.title);
+    upsertMeta('meta[name="twitter:description"]', 'content', meta.description);
+    upsertMeta('meta[name="twitter:url"]', 'content', url);
   }, [isAdmin, location.pathname, dataVersion]);
 
   return (
