@@ -54,7 +54,7 @@ function AppShell() {
       location.pathname.startsWith('/admin') ||
       window.location.hash.startsWith('#/admin');
     if (isAdminRoute) {
-      window.location.replace('https://nivaksha.me/admin');
+      window.location.replace('https://nivaksha.com.np/admin');
     }
   }, [location.pathname]);
 

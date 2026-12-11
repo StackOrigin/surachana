@@ -122,7 +122,7 @@ export default function Footer() {
           <span>© {new Date().getFullYear()} Surachana English School</span>
           <span>Thaiba · Lalitpur · Nepal</span>
           <a
-            href="https://nivaksha.me"
+            href="https://nivaksha.com.np"
             target="_blank"
             rel="noreferrer"
             className="footer__link-023"
